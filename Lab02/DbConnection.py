@@ -15,7 +15,7 @@ class DbConnection:
         self,
         host: str = "localhost",
         port: int = 5432,
-        dbname: str = "library",
+        dbname: str = "lab02",
         user: str = "postgres",
         password: str = "postgres",
     ):

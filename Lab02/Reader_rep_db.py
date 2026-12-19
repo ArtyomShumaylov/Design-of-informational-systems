@@ -1,7 +1,7 @@
 # reader_rep_db.py
 from typing import List, Optional
 from ReaderData_mapper_overloading import ReaderFull, ReaderBrief
-from db_connection import DbConnection
+from DbConnection import DbConnection
 
 
 class ReaderRepDb:
@@ -77,6 +77,9 @@ class ReaderRepDb:
             commit=True,
         )
         return cur.rowcount > 0
+
+    def sort_by_last_name(self) -> None:
+        pass
 
     def delete(self, client_id: int) -> bool:
         sql = f"DELETE FROM {self.TABLE} WHERE client_id = %s;"
