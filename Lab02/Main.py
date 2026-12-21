@@ -39,6 +39,9 @@ def main():
     db_repo = ReaderRepositoryAdapter(ReaderRepDb(conn))
     db_repo.add(r)
 
+    conn2 = DbConnection()
+    print(f"Conn2 and conn: {conn2 is conn}")
+
     base_db_repo = ReaderRepDb(conn)
     decorated_db_repo = FilterSortDbDecorator(
         repo=base_db_repo,

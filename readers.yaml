@@ -1,0 +1,12 @@
+- client_id: 1
+  last_name: bbbbbb
+  first_name: aaaaaa
+  sur_name: cccccc
+  address: dddddd
+  phone_number: '+716228173576871'
+- client_id: 2
+  last_name: Иванов
+  first_name: Иван
+  sur_name: Иванович
+  address: Москва, Ленина 1
+  phone_number: '+79990000001'
