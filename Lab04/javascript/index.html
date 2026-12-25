@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Библиотека — ЛР4</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Библиотека</h1>
+        <nav>
+            <button class="tab active" data-tab="panel-readers">Читатели</button>
+            <button class="tab" data-tab="panel-publishers">Издательства</button>
+            <button class="tab" data-tab="panel-books">Книги</button>
+            <button class="tab" data-tab="panel-loans">Выдачи</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="panel-readers" class="panel active">
+            <div>
+                <button data-action="add-reader">+ Читатель</button>
+                <button id="export-readers-json">Экспорт JSON</button>
+                <button id="export-readers-yaml">Экспорт YAML</button>
+            </div>
+            <div id="main-view"></div>
+        </section>
+
+        <section id="panel-publishers" class="panel">
+            <div>
+                <button data-action="add-publisher">+ Издательство</button>
+                <button id="export-publishers-json">Экспорт JSON</button>
+                <button id="export-publishers-yaml">Экспорт YAML</button>
+            </div>
+            <div id="publishers-view"></div>
+        </section>
+
+        <section id="panel-books" class="panel">
+            <div>
+                <button data-action="add-book">+ Книга</button>
+                <button id="export-books-json">Экспорт JSON</button>
+                <button id="export-books-yaml">Экспорт YAML</button>
+            </div>
+            <div id="books-view"></div>
+        </section>
+
+        <section id="panel-loans" class="panel">
+            <div>
+                <button data-action="add-loan">+ Выдача</button>
+                <button id="export-loans-json">Экспорт JSON</button>
+                <button id="export-loans-yaml">Экспорт YAML</button>
+            </div>
+            <div id="loans-view"></div>
+        </section>
+
+        <aside id="form-root"></aside>
+    </main>
+
+    <script type="module" src="javascript/app.js"></script>
+</body>
+</html>
