@@ -1,26 +1,25 @@
 // Контроллер главной страницы
-class MainController 
-{
-    constructor(repository, mainView, detailView, formView) 
-    {
+class MainController {
+    constructor(repository, mainView, detailView, formView) {
         this._repository = repository;
         this._mainView = mainView;
         this._detailView = detailView;
         this._formView = formView;
         
-        // MainView подписывается на уведомления от Repository
         this._repository.subscribe(this._mainView);
         
-        // Связываем View с контроллером
         this._mainView.setController(this);
         this._detailView.setController(this);
         
-        // Загружаем данные при старте
-        this._mainView.update(this._repository.getAll());
         
-        // Создаем контроллеры для форм (они НЕ вызывают setController на formView)
         this._addController = new AddController(repository, formView);
         this._editController = new EditController(repository, formView);
+    }
+
+    // метод для асинхронной инициализации
+    async init() {
+        const readers = await this._repository.getAll();
+        this._mainView.update(readers);
     }
 
     openAddForm() {
@@ -46,56 +45,21 @@ class MainController
         }
     }
 
-    applyFilter(field, value) {
-        this._repository.setFilter(field, value);
+   applyFilter(field, value) {
+        if (this._repository instanceof FilteringSortingDecorator) {
+            const strategy = new FieldFilterStrategy(field, value);
+            this._repository.setFilterStrategy(strategy);
+            // _notify() вызывается внутри setFilterStrategy
+        }
     }
 
     applySort() {
-        const field = document.getElementById('sort-field').value;
-        const direction = document.getElementById('sort-dir').value;
-        this._repository.setSort(field, direction);
-    }
-
-    async exportJson() {
-    const readers = await this._repository.getAll();
-    JsonExporter.exportToFile(readers);
-}
-
-async exportYaml() {
-    const readers = await this._repository.getAll();
-    YamlExporter.exportToFile(readers);
-}
-
-async importJson(file) {
-    try {
-        const data = await JsonExporter.importFromFile(file);
-        await this._repository.clear();
-        for (const item of data) {
-            await this._repository.add(item);
+        if (this._repository instanceof FilteringSortingDecorator) {
+            const field = document.getElementById('sort-field').value;
+            const direction = document.getElementById('sort-dir').value;
+            const strategy = new FieldSortStrategy(field, direction);
+            this._repository.setSortStrategy(strategy);
+            // _notify() внутри setSortStrategy
         }
-        alert('Импорт JSON завершён успешно');
-    } catch (error) {
-        alert('Ошибка импорта: ' + error.message);
     }
-}
-
-async importYaml(file) {
-    try {
-        const data = await YamlExporter.importFromFile(file);
-        await this._repository.clear();
-        for (const item of data) {
-            await this._repository.add(item);
-        }
-        alert('Импорт YAML завершён успешно');
-    } catch (error) {
-        alert('Ошибка импорта: ' + error.message);
-    }
-}
-
-async clearDatabase() {
-    if (confirm('Вы уверены, что хотите очистить базу данных?')) {
-        await this._repository.clear();
-    }
-}
-
 }

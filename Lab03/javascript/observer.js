@@ -1,4 +1,6 @@
-// Паттерн Наблюдатель - Субъект (издатель)
+//Паттерн наблюдателя
+
+// Субъект
 class Observable {
     constructor() {
         this._observers = [];
@@ -19,7 +21,7 @@ class Observable {
     }
 }
 
-// Паттерн Наблюдатель - Наблюдатель (подписчик)
+// Наблюдатель
 class Observer {
     update(data) {
         throw new Error('Observer.update не реализован');
