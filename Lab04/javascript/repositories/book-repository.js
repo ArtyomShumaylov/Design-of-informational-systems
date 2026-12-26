@@ -34,18 +34,31 @@ export class BookRepository {
         return all.length === 0 ? 1 : Math.max(...all.map(b => b.getId())) + 1;
     }
 
-    add(entity) {
-        if (!(entity instanceof Book)) throw new Error('Expected Book');
+    #validateUniqueness(isbn, excludeId = null) {
         const all = this.getAll();
-        const withNewId = new Book({ ...entity.toJSON(), id: this.#nextId() });
-        all.push(withNewId);
+        const normalizedIsbn = Book.normalizeIsbn(isbn);
+        const duplicate = all.find(b =>
+            Book.normalizeIsbn(b.getIsbn()) === normalizedIsbn &&
+            b.getId() !== excludeId
+        );
+        if (duplicate) {
+            throw new Error(`Книга с ISBN "${isbn}" уже существует`);
+        }
+    }
+
+    add(data) {
+        this.#validateUniqueness(data.isbn);
+        const entity = new Book({ ...data, id: this.#nextId() });
+        const all = this.getAll();
+        all.push(entity);
         localStorage.setItem(this.#storageKey, JSON.stringify(all.map(b => b.toJSON())));
         this.#notify();
-        return withNewId;
+        return entity;
     }
 
     update(entity) {
         if (!(entity instanceof Book)) throw new Error('Expected Book');
+        this.#validateUniqueness(entity.getIsbn(), entity.getId());
         const all = this.getAll();
         const idx = all.findIndex(b => b.getId() === entity.getId());
         if (idx === -1) throw new Error('Book not found');

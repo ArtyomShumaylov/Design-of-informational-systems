@@ -4,7 +4,7 @@ export class BooksView {
     #root;
     #onEdit;
     #onDelete;
-    #publishersMap; // id -> name
+    #publishersMap;
 
     constructor(rootElement, { onEdit, onDelete, publishersMap = {} }) {
         this.#root = rootElement;

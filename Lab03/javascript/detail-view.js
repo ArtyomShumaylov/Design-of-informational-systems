@@ -1,31 +1,24 @@
-// View для отображения полной информации о читателе (модальное окно)
+// View модального окна с деталями читателя
 class DetailView {
     constructor() {
         this._modal = document.getElementById('detail-modal');
         this._content = document.getElementById('detail-content');
-        this._closeBtn = this._modal.querySelector('.close');
+        this._closeBtn = document.querySelector('#detail-modal .close');
         this._controller = null;
-        
-        this._setupEventListeners();
+
+        this._closeBtn.addEventListener('click', () => this.hide());
     }
 
     setController(controller) {
         this._controller = controller;
     }
 
-    _setupEventListeners() {
-        this._closeBtn.addEventListener('click', () => this.hide());
-        
-        window.addEventListener('click', (e) => {
-            if (e.target === this._modal) {
-                this.hide();
-            }
-        });
-    }
-
-    show(reader) {
+    showReader(reader) {
         this._content.innerHTML = `
-            <p><strong>ФИО:</strong> ${reader.fio}</p>
+            <h2>${reader.fullName}</h2>
+            <p><strong>Фамилия:</strong> ${reader.lastName}</p>
+            <p><strong>Имя:</strong> ${reader.firstName}</p>
+            <p><strong>Отчество:</strong> ${reader.middleName}</p>
             <p><strong>Телефон:</strong> ${reader.phone}</p>
             <p><strong>Email:</strong> ${reader.email}</p>
             <p><strong>Адрес:</strong> ${reader.address}</p>

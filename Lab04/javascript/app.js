@@ -12,7 +12,7 @@ import { BooksController } from './controllers/books-controller.js';
 import { LoansController } from './controllers/loans-controller.js';
 import { MainController } from './controllers/main-controller.js';
 
-// ---------- Экспорт в JSON / YAML (заметка ЛР3) ----------
+// ---------- Экспорт в JSON / YAML ----------
 function exportToJSON(repository, filename) {
     const data = repository.getAll().map(e => e.toJSON());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -39,58 +39,52 @@ function toSimpleYaml(arr) {
 function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     URL.revokeObjectURL(url);
 }
 
 // ---------- Инициализация ----------
 document.addEventListener('DOMContentLoaded', () => {
-    // «БД» — localStorage, имитирует СУБД (ЛР2 п.4)
     const readersRepo    = new FilteringSortingDecorator(new ReaderRepository());
     const publishersRepo = new FilteringSortingDecorator(new PublisherRepository());
     const booksRepo      = new FilteringSortingDecorator(new BookRepository());
     const loansRepo      = new FilteringSortingDecorator(new LoanRepository());
 
-    // Контейнеры
     const publishersViewRoot = document.getElementById('publishers-view');
     const booksViewRoot      = document.getElementById('books-view');
     const loansViewRoot      = document.getElementById('loans-view');
     const formRoot           = document.getElementById('form-root');
 
-    // Контроллеры (MVC)
     new PublishersController(publishersRepo, publishersViewRoot, formRoot);
     new BooksController(booksRepo, publishersRepo, booksViewRoot, formRoot);
     new LoansController(loansRepo, readersRepo, booksRepo, loansViewRoot, formRoot);
-
-    // Главный контроллер (читатели) — уже был в ЛР3
     new MainController(readersRepo, document.getElementById('main-view'), formRoot);
 
-    // ---------- Навигация между вкладками ----------
-    const tabs = document.querySelectorAll('[data-tab]');
-    const panels = document.querySelectorAll('[data-panel]');
+    // Навигация по вкладкам
+    const tabs     = document.querySelectorAll('[data-tab]');
+    const panels   = document.querySelectorAll('[data-panel]');
+
     tabs.forEach(tab => tab.addEventListener('click', () => {
         tabs.forEach(t => t.classList.remove('active'));
         panels.forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
-        document.getElementById(tab.dataset.tab).classList.add('active');
+        const target = document.getElementById(tab.dataset.tab);
+        if (target) target.classList.add('active');
+
+        if (formRoot) formRoot.innerHTML = '';
     }));
 
-    // ---------- Кнопки экспорта ----------
-    document.getElementById('export-readers-json')
-        ?.addEventListener('click', () => exportToJSON(readersRepo, 'readers.json'));
-    document.getElementById('export-readers-yaml')
-        ?.addEventListener('click', () => exportToYAML(readersRepo, 'readers.yaml'));
-    document.getElementById('export-publishers-json')
-        ?.addEventListener('click', () => exportToJSON(publishersRepo, 'publishers.json'));
-    document.getElementById('export-publishers-yaml')
-        ?.addEventListener('click', () => exportToYAML(publishersRepo, 'publishers.yaml'));
-    document.getElementById('export-books-json')
-        ?.addEventListener('click', () => exportToJSON(booksRepo, 'books.json'));
-    document.getElementById('export-books-yaml')
-        ?.addEventListener('click', () => exportToYAML(booksRepo, 'books.yaml'));
-    document.getElementById('export-loans-json')
-        ?.addEventListener('click', () => exportToJSON(loansRepo, 'loans.json'));
-    document.getElementById('export-loans-yaml')
-        ?.addEventListener('click', () => exportToYAML(loansRepo, 'loans.yaml'));
+    // Кнопки экспорта
+    document.getElementById('export-readers-json')?.addEventListener('click', () => exportToJSON(readersRepo, 'readers.json'));
+    document.getElementById('export-readers-yaml')?.addEventListener('click', () => exportToYAML(readersRepo, 'readers.yaml'));
+    document.getElementById('export-publishers-json')?.addEventListener('click', () => exportToJSON(publishersRepo, 'publishers.json'));
+    document.getElementById('export-publishers-yaml')?.addEventListener('click', () => exportToYAML(publishersRepo, 'publishers.yaml'));
+    document.getElementById('export-books-json')?.addEventListener('click', () => exportToJSON(booksRepo, 'books.json'));
+    document.getElementById('export-books-yaml')?.addEventListener('click', () => exportToYAML(booksRepo, 'books.yaml'));
+    document.getElementById('export-loans-json')?.addEventListener('click', () => exportToJSON(loansRepo, 'loans.json'));
+    document.getElementById('export-loans-yaml')?.addEventListener('click', () => exportToYAML(loansRepo, 'loans.yaml'));
 });

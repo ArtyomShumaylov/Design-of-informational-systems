@@ -1,61 +1,81 @@
-// Полная версия читателя. НЕ наследуется от ReaderShort, использует композицию
+// Полная информация о читателе (делегирование кратких полей в ReaderShort)
 class Reader {
-    constructor(id, fio, phone, email, address, registrationDate) {
-        this._short = new ReaderShort(id, fio, phone); // делегирование
+    constructor(id, lastName, firstName, middleName, phone, email, address, registrationDate) {
+        this._short = new ReaderShort(id, lastName, firstName, middleName, phone);
         this._email = email;
         this._address = address;
         this._registrationDate = registrationDate;
     }
 
-    // Делегируем геттеры к _short
+    // Делегирование кратких полей
     get id() { return this._short.id; }
-    get fio() { return this._short.fio; }
+    get lastName() { return this._short.lastName; }
+    get firstName() { return this._short.firstName; }
+    get middleName() { return this._short.middleName; }
     get phone() { return this._short.phone; }
+    get fullName() { return this._short.fullName; }
+
+    // Собственные поля
     get email() { return this._email; }
     get address() { return this._address; }
     get registrationDate() { return this._registrationDate; }
 
-    // Маппер: получаем краткую версию
-    toShort() {
-        return this._short;
-    }
-
+    // Валидация email
     static validateEmail(value) {
-        return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+        if (!value || typeof value !== 'string') return false;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
     }
 
+    // Валидация адреса
     static validateAddress(value) {
-        return typeof value === 'string' && value.trim().length >= 5;
+        if (!value || typeof value !== 'string') return false;
+        return value.trim().length >= 5;
     }
 
+    // Валидация даты: не в будущем и не ранее 1900 года
     static validateDate(value) {
-        return typeof value === 'string' && !isNaN(Date.parse(value));
+        if (!value || typeof value !== 'string') return false;
+        const date = new Date(value);
+        if (isNaN(date.getTime())) return false;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const minDate = new Date('1900-01-01');
+        return date >= minDate && date <= today;
     }
 
-    static fromJson(jsonString) {
-        const obj = JSON.parse(jsonString);
-        return new Reader(obj.id, obj.fio, obj.phone, obj.email, obj.address, obj.registrationDate);
-    }
+    // Делегирование валидации
+    static validateLastName(value) { return ReaderShort.validateLastName(value); }
+    static validateFirstName(value) { return ReaderShort.validateFirstName(value); }
+    static validateMiddleName(value) { return ReaderShort.validateMiddleName(value); }
+    static validatePhone(value) { return ReaderShort.validatePhone(value); }
 
-    toJson() {
-        return JSON.stringify({
+    toShort() { return this._short; }
+
+    toJSON() {
+        return {
             id: this._short.id,
-            fio: this._short.fio,
+            lastName: this._short.lastName,
+            firstName: this._short.firstName,
+            middleName: this._short.middleName,
             phone: this._short.phone,
             email: this._email,
             address: this._address,
             registrationDate: this._registrationDate
-        });
+        };
     }
 
-    equals(other) {
-        return other instanceof Reader &&
-            this._short.id === other._short.id &&
-            this._short.fio === other._short.fio &&
-            this._short.phone === other._short.phone;
-    }
-
-    toString() {
-        return `${this._short.fio} | тел: ${this._short.phone} | ${this._email} | ${this._address} | рег.: ${this._registrationDate}`;
+    static fromJSON(json) {
+        return new Reader(
+            json.id,
+            json.lastName,
+            json.firstName,
+            json.middleName,
+            json.phone,
+            json.email,
+            json.address,
+            json.registrationDate
+        );
     }
 }

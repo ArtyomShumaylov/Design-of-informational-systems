@@ -33,7 +33,7 @@ export class Loan {
     getReturnDate() { return this.#returnDate; }
     getStatus()     { return this.#status; }
 
-    static validateId(id)       { return Number.isInteger(id) && id > 0; }
+    static validateId(id)       { return Number.isInteger(id) && id >= 0; }
     static validateDate(d)      { return typeof d === 'string' && !isNaN(Date.parse(d)); }
     static validateStatus(s)    { return STATUSES.includes(s); }
 
@@ -68,13 +68,9 @@ export class Loan {
                `loan=${this.#loanDate}, return=${this.#returnDate}, status=${this.#status}`;
     }
 
-    brief() {
-        return `Выдача #${this.#id} (${this.#status})`;
-    }
+    brief() { return `Выдача #${this.#id} (${this.#status})`; }
 
-    equals(other) {
-        return other instanceof Loan && this.#id === other.#id;
-    }
+    equals(other) { return other instanceof Loan && this.#id === other.#id; }
 
     toJSON() {
         return {

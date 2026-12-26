@@ -1,4 +1,4 @@
-// javascript/main-view.js
+// View главной таблицы
 class MainView {
     constructor() {
         this._tbody = document.getElementById('readers-tbody');
@@ -9,17 +9,14 @@ class MainView {
         this._sortDir = document.getElementById('sort-dir');
         this._controller = null;
 
-        // Надёжное делегирование событий для всей таблицы
+        // Делегирование событий для кнопок в таблице
         this._tbody.addEventListener('click', (event) => {
-            // Находим саму кнопку, даже если кликнули по тексту внутри неё
             const button = event.target.closest('button');
-            if (!button) return; // Кликнули не по кнопке
+            if (!button) return;
 
-            // Получаем ID и гарантированно превращаем его в число
             const id = parseInt(button.dataset.id, 10);
             if (!id) return;
 
-            // Вызываем нужный метод контроллера
             if (button.classList.contains('btn-detail')) {
                 this._controller.openDetail(id);
             } else if (button.classList.contains('btn-edit')) {
@@ -46,12 +43,15 @@ class MainView {
         this._sortDir.addEventListener('change', () => this._controller.applySort());
     }
 
+    // Вызывается Observable через делегирование
     update(readers) {
         this._tbody.innerHTML = '';
         readers.forEach(reader => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${reader.fio}</td>
+                <td>${reader.lastName}</td>
+                <td>${reader.firstName}</td>
+                <td>${reader.middleName}</td>
                 <td>${reader.phone}</td>
                 <td>${reader.registrationDate}</td>
                 <td>

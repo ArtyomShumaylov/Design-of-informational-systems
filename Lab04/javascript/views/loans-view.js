@@ -4,8 +4,8 @@ export class LoansView {
     #root;
     #onEdit;
     #onDelete;
-    #readersMap; // id -> fio
-    #booksMap;   // id -> title
+    #readersMap;
+    #booksMap;
 
     constructor(rootElement, { onEdit, onDelete, readersMap = {}, booksMap = {} }) {
         this.#root = rootElement;

@@ -28,8 +28,7 @@ export class Book {
     getPublisherId(){ return this.#publisherId; }
     getPages()      { return this.#pages; }
 
-    // ---------- валидаторы ----------
-    static validateId(id)         { return Number.isInteger(id) && id > 0; }
+    static validateId(id)         { return Number.isInteger(id) && id >= 0; }
     static validateTitle(t)       { return typeof t === 'string' && t.trim().length >= 1 && t.trim().length <= 200; }
     static validateIsbn(isbn)     { return /^\d{10}(\d{3})?$/.test(Book.normalizeIsbn(isbn)); }
     static validateYear(y)        { return Number.isInteger(y) && y >= 1450 && y <= new Date().getFullYear(); }
@@ -38,12 +37,10 @@ export class Book {
 
     static normalizeIsbn(isbn) { return String(isbn).replace(/[-\s]/g, ''); }
 
-    // ---------- краткая версия ----------
     getShort(publisherName = '—') {
         return new BookShort({ id: this.#id, title: this.#title, publisherName });
     }
 
-    // ---------- фабрики ----------
     static fromJSON(json) {
         const obj = typeof json === 'string' ? JSON.parse(json) : json;
         return new Book({
@@ -68,13 +65,9 @@ export class Book {
         return `[Book] id=${this.#id}, "${this.#title}", ISBN=${this.#isbn}, year=${this.#year}, pages=${this.#pages}`;
     }
 
-    brief() {
-        return `${this.#title} (${this.#year})`;
-    }
+    brief() { return `${this.#title} (${this.#year})`; }
 
-    equals(other) {
-        return other instanceof Book && this.#id === other.#id;
-    }
+    equals(other) { return other instanceof Book && this.#id === other.#id; }
 
     toJSON() {
         return {

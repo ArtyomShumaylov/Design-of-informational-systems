@@ -19,9 +19,7 @@ export class PublishersView {
                 <h2>Издательства</h2>
                 <table class="data-table">
                     <thead>
-                        <tr>
-                            <th>ID</th><th>Название</th><th>Город</th><th>Действия</th>
-                        </tr>
+                        <tr><th>ID</th><th>Название</th><th>Город</th><th>Действия</th></tr>
                     </thead>
                     <tbody data-tbody></tbody>
                 </table>
@@ -40,7 +38,6 @@ export class PublishersView {
         });
     }
 
-    // метод, вызываемый Observer-ом
     update(publishers) {
         const tbody = this.#root.querySelector('[data-tbody]');
         tbody.innerHTML = publishers.map(p => {

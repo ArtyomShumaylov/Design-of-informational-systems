@@ -15,12 +15,14 @@ export class BooksController {
         this.#formRoot = formRoot;
 
         this.#view = new BooksView(viewRoot, {
-            onEdit: (id) => this.#openForm(id),
+            onEdit:   (id) => this.#openForm(id),
             onDelete: (id) => this.#delete(id),
             publishersMap: this.#buildPublishersMap(),
         });
+
         this.#repository.subscribe(this.#view);
         this.#view.update(this.#repository.getAll());
+
         this.#bindAddButton();
     }
 
@@ -38,11 +40,20 @@ export class BooksController {
     #openForm(id) {
         const entity = id ? this.#repository.getById(id) : null;
         const publishers = this.#publishersRepo.getAll();
+        if (publishers.length === 0) {
+            alert('Сначала создайте хотя бы одно издательство.');
+            return;
+        }
         this.#formRoot.innerHTML = this.#formTemplate(entity, publishers);
-        this.#formRoot.querySelector('form').addEventListener('submit', (e) => {
+        const form = this.#formRoot.querySelector('form');
+        form.addEventListener('submit', (e) => {
             e.preventDefault();
             this.#submitForm(id);
         });
+        const cancelBtn = this.#formRoot.querySelector('[data-action="cancel"]');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => { this.#formRoot.innerHTML = ''; });
+        }
     }
 
     #formTemplate(entity, publishers) {
@@ -79,7 +90,7 @@ export class BooksController {
             if (id) {
                 this.#repository.update(new Book({ id, ...data }));
             } else {
-                this.#repository.add(new Book({ id: 0, ...data }));
+                this.#repository.add(data);
             }
             this.#formRoot.innerHTML = '';
             this.#view.setPublishersMap(this.#buildPublishersMap());

@@ -3,8 +3,7 @@
 export class BookShort {
     constructor({ id, title, publisherName }) {
         if (!Number.isInteger(id) || id <= 0) throw new Error('BookShort: invalid id');
-        if (typeof title !== 'string' || title.trim().length === 0)
-            throw new Error('BookShort: invalid title');
+        if (typeof title !== 'string' || title.trim().length === 0) throw new Error('BookShort: invalid title');
 
         this.id = id;
         this.title = title.trim();

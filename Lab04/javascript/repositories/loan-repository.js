@@ -34,18 +34,34 @@ export class LoanRepository {
         return all.length === 0 ? 1 : Math.max(...all.map(l => l.getId())) + 1;
     }
 
-    add(entity) {
-        if (!(entity instanceof Loan)) throw new Error('Expected Loan');
+    #validateUniqueness(readerId, bookId, status, excludeId = null) {
         const all = this.getAll();
-        const withNewId = new Loan({ ...entity.toJSON(), id: this.#nextId() });
-        all.push(withNewId);
+        if (status === 'active') {
+            const duplicate = all.find(l =>
+                l.getReaderId() === readerId &&
+                l.getBookId() === bookId &&
+                l.getStatus() === 'active' &&
+                l.getId() !== excludeId
+            );
+            if (duplicate) {
+                throw new Error(`Эта книга уже выдана этому читателю и не возвращена`);
+            }
+        }
+    }
+
+    add(data) {
+        this.#validateUniqueness(data.readerId, data.bookId, data.status);
+        const entity = new Loan({ ...data, id: this.#nextId() });
+        const all = this.getAll();
+        all.push(entity);
         localStorage.setItem(this.#storageKey, JSON.stringify(all.map(l => l.toJSON())));
         this.#notify();
-        return withNewId;
+        return entity;
     }
 
     update(entity) {
         if (!(entity instanceof Loan)) throw new Error('Expected Loan');
+        this.#validateUniqueness(entity.getReaderId(), entity.getBookId(), entity.getStatus(), entity.getId());
         const all = this.getAll();
         const idx = all.findIndex(l => l.getId() === entity.getId());
         if (idx === -1) throw new Error('Loan not found');

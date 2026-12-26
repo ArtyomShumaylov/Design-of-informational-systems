@@ -17,7 +17,7 @@ class FieldFilterStrategy extends FilterStrategy {
 
     apply(list) {
         if (!this._value) return list;
-        return list.filter(item => 
+        return list.filter(item =>
             String(item[this._field]).toLowerCase().includes(this._value.toLowerCase())
         );
     }

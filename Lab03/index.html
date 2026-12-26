@@ -3,29 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Библиотека - Управление читателями</title>
+    <title>Библиотека — Управление читателями</title>
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
     <div class="container">
-        <h1>Читатели библиотеки</h1>
-        
-        <div class="controls">
+        <h1>Библиотека — Список читателей</h1>
+
+        <div class="toolbar">
             <button id="add-reader-btn" class="btn btn-primary">Добавить читателя</button>
-            
-            <div class="filters">
+
+            <div class="filter-group">
+                <label>Фильтр:</label>
                 <select id="filter-field">
-                    <option value="fio">ФИО</option>
+                    <option value="lastName">Фамилия</option>
+                    <option value="firstName">Имя</option>
+                    <option value="middleName">Отчество</option>
                     <option value="phone">Телефон</option>
                     <option value="email">Email</option>
+                    <option value="address">Адрес</option>
                 </select>
-                <input type="text" id="filter-input" placeholder="Фильтр...">
-                
+                <input type="text" id="filter-input" placeholder="Значение для поиска">
+            </div>
+
+            <div class="sort-group">
+                <label>Сортировка:</label>
                 <select id="sort-field">
-                    <option value="">Сортировка</option>
-                    <option value="fio">По ФИО</option>
-                    <option value="phone">По телефону</option>
-                    <option value="registrationDate">По дате регистрации</option>
+                    <option value="lastName">Фамилия</option>
+                    <option value="firstName">Имя</option>
+                    <option value="registrationDate">Дата регистрации</option>
                 </select>
                 <select id="sort-dir">
                     <option value="asc">По возрастанию</option>
@@ -33,34 +39,21 @@
                 </select>
             </div>
         </div>
-        
+
+        <!-- Таблица -->
         <table id="readers-table">
             <thead>
                 <tr>
-                    <th>ФИО</th>
+                    <th>Фамилия</th>
+                    <th>Имя</th>
+                    <th>Отчество</th>
                     <th>Телефон</th>
                     <th>Дата регистрации</th>
                     <th>Действия</th>
                 </tr>
             </thead>
-            <tbody id="readers-tbody">
-            </tbody>
+            <tbody id="readers-tbody"></tbody>
         </table>
-    
-            <div class="export-controls">
-        <button id="export-json-btn" class="btn btn-secondary">Экспорт JSON</button>
-        <button id="export-yaml-btn" class="btn btn-secondary">Экспорт YAML</button>
-        <label class="btn btn-secondary">
-            Импорт JSON
-            <input type="file" id="import-json-input" accept=".json" style="display: none;">
-        </label>
-        <label class="btn btn-secondary">
-            Импорт YAML
-            <input type="file" id="import-yaml-input" accept=".yaml,.yml" style="display: none;">
-        </label>
-        <button id="clear-db-btn" class="btn btn-danger">Очистить БД</button>
-    </div>
-    
     </div>
 
     <div id="form-modal" class="modal">
@@ -69,25 +62,47 @@
             <h2 id="form-title">Добавить читателя</h2>
             <form id="reader-form">
                 <div class="form-group">
-                    <label for="fio">ФИО:</label>
-                    <input type="text" id="fio" name="fio" required>
+                    <label for="lastName">Фамилия:</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                    <span class="error-message" id="lastName-error"></span>
                 </div>
+
+                <div class="form-group">
+                    <label for="firstName">Имя:</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                    <span class="error-message" id="firstName-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="middleName">Отчество:</label>
+                    <input type="text" id="middleName" name="middleName" required>
+                    <span class="error-message" id="middleName-error"></span>
+                </div>
+
                 <div class="form-group">
                     <label for="phone">Телефон:</label>
-                    <input type="text" id="phone" name="phone" required>
+                    <input type="text" id="phone" name="phone" placeholder="+7 900 111-22-33" required>
+                    <span class="error-message" id="phone-error"></span>
                 </div>
+
                 <div class="form-group">
                     <label for="email">Email:</label>
                     <input type="email" id="email" name="email" required>
+                    <span class="error-message" id="email-error"></span>
                 </div>
+
                 <div class="form-group">
                     <label for="address">Адрес:</label>
                     <input type="text" id="address" name="address" required>
+                    <span class="error-message" id="address-error"></span>
                 </div>
+
                 <div class="form-group">
                     <label for="registrationDate">Дата регистрации:</label>
                     <input type="date" id="registrationDate" name="registrationDate" required>
+                    <span class="error-message" id="registrationDate-error"></span>
                 </div>
+
                 <button type="submit" class="btn btn-primary">Сохранить</button>
             </form>
         </div>
@@ -96,9 +111,7 @@
     <div id="detail-modal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <h2>Информация о читателе</h2>
-            <div id="detail-content">
-            </div>
+            <div id="detail-content"></div>
         </div>
     </div>
 
@@ -111,29 +124,9 @@
     <script src="javascript/main-view.js"></script>
     <script src="javascript/detail-view.js"></script>
     <script src="javascript/form-view.js"></script>
-    <script src="javascript/main-controller.js"></script>
     <script src="javascript/add-controller.js"></script>
     <script src="javascript/edit-controller.js"></script>
+    <script src="javascript/main-controller.js"></script>
     <script src="javascript/app.js"></script>
-    <script src="javascript/db/reader-repository-db.js"></script>
-    <script src="javascript/export/json-export.js"></script>
-    <script src="javascript/export/yaml-export.js"></script>
-
-    <!-- <script src="javascript/observer.js"></script>
-    <script src="javascript/reader-short.js"></script>
-    <script src="javascript/reader.js"></script>
-    <script src="javascript/reader-repository.js"></script>
-    <script src="javascript/strategies.js"></script>
-    <script src="javascript/filtering-sorting-decorator.js"></script>
-    <script src="javascript/db/reader-repository-db.js"></script>
-    <script src="javascript/export/json-export.js"></script>
-    <script src="javascript/export/yaml-export.js"></script>
-    <script src="javascript/main-view.js"></script>
-    <script src="javascript/detail-view.js"></script>
-    <script src="javascript/form-view.js"></script>
-    <script src="javascript/main-controller.js"></script>
-    <script src="javascript/add-controller.js"></script>
-    <script src="javascript/edit-controller.js"></script>
-    <script src="javascript/app.js"></script> -->
 </body>
 </html>

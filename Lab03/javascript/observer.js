@@ -1,6 +1,4 @@
-//Паттерн наблюдателя
-
-// Субъект
+// Паттерн Наблюдатель — механизм рассылки уведомлений
 class Observable {
     constructor() {
         this._observers = [];
@@ -17,13 +15,6 @@ class Observable {
     }
 
     notify(data) {
-        this._observers.forEach(o => o.update(data));
-    }
-}
-
-// Наблюдатель
-class Observer {
-    update(data) {
-        throw new Error('Observer.update не реализован');
+        this._observers.forEach(observer => observer.update(data));
     }
 }

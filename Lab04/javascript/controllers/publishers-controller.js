@@ -11,12 +11,15 @@ export class PublishersController {
     constructor(repository, viewRoot, formRoot) {
         this.#repository = repository;
         this.#formRoot = formRoot;
+
         this.#view = new PublishersView(viewRoot, {
-            onEdit: (id) => this.#openForm(id),
+            onEdit:   (id) => this.#openForm(id),
             onDelete: (id) => this.#delete(id),
         });
+
         this.#repository.subscribe(this.#view);
         this.#view.update(this.#repository.getAll());
+
         this.#bindAddButton();
     }
 
@@ -28,10 +31,15 @@ export class PublishersController {
     #openForm(id) {
         const entity = id ? this.#repository.getById(id) : null;
         this.#formRoot.innerHTML = this.#formTemplate(entity);
-        this.#formRoot.querySelector('form').addEventListener('submit', (e) => {
+        const form = this.#formRoot.querySelector('form');
+        form.addEventListener('submit', (e) => {
             e.preventDefault();
             this.#submitForm(id);
         });
+        const cancelBtn = this.#formRoot.querySelector('[data-action="cancel"]');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => { this.#formRoot.innerHTML = ''; });
+        }
     }
 
     #formTemplate(entity) {
@@ -53,11 +61,9 @@ export class PublishersController {
         const data = Object.fromEntries(new FormData(form).entries());
         try {
             if (id) {
-                const updated = new Publisher({ id, ...data });
-                this.#repository.update(updated);
+                this.#repository.update(new Publisher({ id, ...data }));
             } else {
-                const created = new Publisher({ id: 0, ...data }); // id=0 — заглушка, репозиторий пересчитает
-                this.#repository.add(created);
+                this.#repository.add(data);
             }
             this.#formRoot.innerHTML = '';
         } catch (err) {

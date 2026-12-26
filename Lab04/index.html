@@ -17,8 +17,8 @@
     </header>
 
     <main>
-        <section id="panel-readers" class="panel active">
-            <div>
+        <section id="panel-readers" class="panel active" data-panel>
+            <div class="toolbar">
                 <button data-action="add-reader">+ Читатель</button>
                 <button id="export-readers-json">Экспорт JSON</button>
                 <button id="export-readers-yaml">Экспорт YAML</button>
@@ -26,8 +26,8 @@
             <div id="main-view"></div>
         </section>
 
-        <section id="panel-publishers" class="panel">
-            <div>
+        <section id="panel-publishers" class="panel" data-panel>
+            <div class="toolbar">
                 <button data-action="add-publisher">+ Издательство</button>
                 <button id="export-publishers-json">Экспорт JSON</button>
                 <button id="export-publishers-yaml">Экспорт YAML</button>
@@ -35,8 +35,8 @@
             <div id="publishers-view"></div>
         </section>
 
-        <section id="panel-books" class="panel">
-            <div>
+        <section id="panel-books" class="panel" data-panel>
+            <div class="toolbar">
                 <button data-action="add-book">+ Книга</button>
                 <button id="export-books-json">Экспорт JSON</button>
                 <button id="export-books-yaml">Экспорт YAML</button>
@@ -44,8 +44,8 @@
             <div id="books-view"></div>
         </section>
 
-        <section id="panel-loans" class="panel">
-            <div>
+        <section id="panel-loans" class="panel" data-panel>
+            <div class="toolbar">
                 <button data-action="add-loan">+ Выдача</button>
                 <button id="export-loans-json">Экспорт JSON</button>
                 <button id="export-loans-yaml">Экспорт YAML</button>

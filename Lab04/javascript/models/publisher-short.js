@@ -3,10 +3,8 @@
 export class PublisherShort {
     constructor({ id, name, city }) {
         if (!Number.isInteger(id) || id <= 0) throw new Error('PublisherShort: invalid id');
-        if (typeof name !== 'string' || name.trim().length === 0)
-            throw new Error('PublisherShort: invalid name');
-        if (typeof city !== 'string' || city.trim().length === 0)
-            throw new Error('PublisherShort: invalid city');
+        if (typeof name !== 'string' || name.trim().length === 0) throw new Error('PublisherShort: invalid name');
+        if (typeof city !== 'string' || city.trim().length === 0) throw new Error('PublisherShort: invalid city');
 
         this.id = id;
         this.name = name.trim();
